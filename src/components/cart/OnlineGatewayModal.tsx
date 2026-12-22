@@ -195,21 +195,10 @@ export function OnlineGatewayModal({
                 onClick={() => {
                   onClose();
                 }}
-                className="flex-1 py-2.5 rounded-[8px] border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
+                className="w-full py-2.5 rounded-[8px] border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-zinc-50 cursor-pointer"
               >
                 Đóng tạm
               </button>
-              {gateway.demoConfirmEnabled !== false && (
-                <button
-                  type="button"
-                  disabled={confirming}
-                  onClick={() => void simulateWebhookPaid()}
-                  className="flex-1 py-2.5 rounded-[8px] bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  {confirming && <Loader2 className="w-4 h-4 animate-spin" />}
-                  <span>Giả lập Webhook Đã nhận tiền</span>
-                </button>
-              )}
             </div>
           </div>
         </div>

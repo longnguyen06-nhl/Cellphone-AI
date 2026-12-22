@@ -80,6 +80,55 @@ const brandMap = Object.fromEntries(SEED_BRANDS.map((b) => [b.id, b]));
 const catMap = Object.fromEntries(SEED_CATEGORIES.map((c) => [c.id, c]));
 
 const RAW_PRODUCTS: RawProductSpec[] = [
+  // ======================== SẢN PHẨM TEST THANH TOÁN 2.000Đ ========================
+  {
+    id: "prod-cu-sac-test-2k",
+    slug: "cu-sac-nhanh-anker-20w-test",
+    name: "Củ sạc nhanh Anker 20W USB-C (Test thanh toán 2.000đ)",
+    brandId: "brand-anker",
+    categoryId: "cat-accessory",
+    shortDescription:
+      "Củ sạc nhanh 20W cổng USB-C nhỏ gọn — sản phẩm dùng để kiểm tra thanh toán VietQR thật 2.000đ.",
+    description:
+      "Củ sạc nhanh Anker 20W PowerPort III Nano hỗ trợ sạc nhanh PD 20W cho iPhone và Android. Sản phẩm được đặt giá 2.000đ để test luồng thanh toán trực tuyến VietQR / SePay tự động xác nhận đơn hàng.",
+    thumbnail: "/images/prod-accessories.jpg",
+    gallery: ["/images/prod-accessories.jpg"],
+    specs: {
+      "Công suất": "20W Power Delivery",
+      "Cổng sạc": "1 x USB-C",
+      "Thương hiệu": "Anker",
+      "Bảo hành": "12 tháng chính hãng",
+    },
+    highlights: [
+      "Giá test thanh toán trực tuyến thật chỉ 2.000đ.",
+      "Hỗ trợ quét mã VietQR NAPAS 24/7 tự động xác nhận PAID qua Webhook.",
+    ],
+    needTags: ["phu-kien", "sac-nhanh", "gia-re"],
+    basePrice: 2000,
+    originalPrice: 2000,
+    isFeatured: true,
+    ratingAvg: 5.0,
+    ratingCount: 1,
+    compatibilityProfile: {
+      ecosystem: "universal",
+      port: "USB-C",
+      maxWattage: 20,
+      magSafe: false,
+      deviceClass: "accessory",
+    },
+    variants: [
+      {
+        sku: "ANKER-20W-TEST-2K",
+        storage: "Tiêu chuẩn",
+        colorName: "Trắng",
+        colorHex: "#f5f5f7",
+        imageUrl: "/images/prod-accessories.jpg",
+        price: 2000,
+        originalPrice: 2000,
+        stockTotal: 99,
+      },
+    ],
+  },
   // ======================== ĐIỆN THOẠI ========================
   {
     id: "prod-iphone-18-pro",
