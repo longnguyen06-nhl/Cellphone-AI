@@ -16,7 +16,6 @@ import type {
 import { SEED_BRANDS, SEED_CATEGORIES, SEED_PRODUCTS } from "@/data/seed-catalog";
 import {
   SEED_BRANCHES,
-  SEED_ORDERS,
   SEED_REVIEWS,
   SEED_USERS,
   SEED_VOUCHERS,
@@ -50,7 +49,7 @@ interface PersistedSnapshot {
   };
 }
 
-const STORE_SCHEMA_VERSION = 3;
+const STORE_SCHEMA_VERSION = 4;
 const STORE_DIR = path.join(process.cwd(), ".data");
 const STORE_FILE = path.join(STORE_DIR, "store.json");
 
@@ -144,7 +143,7 @@ function buildInitialSeedState(): MemoryStoreState {
     branches: structuredClone(SEED_BRANCHES),
     vouchers: structuredClone(SEED_VOUCHERS),
     users: structuredClone(SEED_USERS),
-    orders: structuredClone(SEED_ORDERS),
+    orders: [],
     reviews,
     warranties: structuredClone(SEED_WARRANTIES),
     tradeIns: [],
