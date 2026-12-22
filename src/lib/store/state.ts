@@ -231,7 +231,7 @@ export async function getDataMode(): Promise<"postgresql" | "local-seed"> {
   const prisma = getPrismaClient();
   if (!prisma) return "local-seed";
   try {
-    await prisma.$queryRaw`SELECT 1`;
+    await prisma.$runCommandRaw({ ping: 1 });
     return "postgresql";
   } catch {
     return "local-seed";
