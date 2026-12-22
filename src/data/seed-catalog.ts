@@ -111,7 +111,7 @@ const RAW_PRODUCTS: RawProductSpec[] = [
     ratingCount: 1,
     compatibilityProfile: {
       ecosystem: "universal",
-      port: "USB-C",
+      port: "usb-c",
       maxWattage: 20,
       magSafe: false,
       deviceClass: "accessory",
