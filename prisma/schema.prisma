@@ -1,0 +1,312 @@
+// CellphoneS AI — Prisma Schema (PostgreSQL + pgvector)
+// Xem hướng dẫn bật PostgreSQL Cloud (Neon / Supabase) tại: docs/06-database-setup-and-env.md
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum SmemberTier {
+  S_NULL
+  S_NEW
+  S_MEM
+  S_VIP
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+enum PaymentMethod {
+  COD
+  VNPAY_QR
+  MOMO_QR
+  INSTALLMENT
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPING
+  DELIVERED
+  CANCELLED
+}
+
+enum SentimentLabel {
+  POSITIVE
+  NEUTRAL
+  NEGATIVE
+}
+
+enum WarrantyStatus {
+  ACTIVE
+  EXPIRED
+  IN_REPAIR
+}
+
+model User {
+  id            String            @id @default(cuid())
+  email         String            @unique
+  name          String
+  phone         String?
+  passwordHash  String
+  role          UserRole          @default(CUSTOMER)
+  smemberTier   SmemberTier       @default(S_NEW)
+  smemberPoints Int               @default(0)
+  totalSpent    Int               @default(0)
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  orders        Order[]
+  reviews       Review[]
+  tradeIns      TradeInEstimate[]
+  chatSessions  AiChatSession[]
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  name      String
+  icon      String
+  sortOrder Int       @default(0)
+
+  products  Product[]
+}
+
+model Brand {
+  id       String    @id @default(cuid())
+  slug     String    @unique
+  name     String
+
+  products Product[]
+}
+
+model Product {
+  id                   String           @id @default(cuid())
+  slug                 String           @unique
+  name                 String
+  brandId              String
+  categoryId           String
+  shortDescription     String
+  description          String           @db.Text
+  thumbnail            String
+  gallery              Json             // string[]
+  specs                Json             // Record<string, string>
+  highlights           Json             // string[]
+  needTags             String[]
+  basePrice            Int
+  originalPrice        Int
+  isFlashSale          Boolean          @default(false)
+  flashSalePrice       Int?
+  flashSaleQuota       Int              @default(0)
+  flashSaleSold        Int              @default(0)
+  isFeatured           Boolean          @default(false)
+  ratingAvg            Float            @default(5.0)
+  ratingCount          Int              @default(0)
+  compatibilityProfile Json?            // { ecosystem, port, maxWattage, magSafe, deviceClass }
+  embeddingVector      Json?            // Float[] synced with pgvector column when enabled
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  brand                Brand            @relation(fields: [brandId], references: [id])
+  category             Category         @relation(fields: [categoryId], references: [id])
+  variants             ProductVariant[]
+  reviews              Review[]
+  orderItems           OrderItem[]
+
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([isFlashSale])
+}
+
+model ProductVariant {
+  id            String            @id @default(cuid())
+  productId     String
+  sku           String            @unique
+  storage       String            // e.g. "256GB", "512GB", "16GB / 512GB", "Tiêu chuẩn"
+  colorName     String
+  colorHex      String
+  imageUrl      String
+  price         Int
+  originalPrice Int
+  stockTotal    Int               @default(20)
+
+  product       Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  inventories   BranchInventory[]
+  orderItems    OrderItem[]
+
+  @@index([productId])
+}
+
+model Branch {
+  id          String            @id @default(cuid())
+  code        String            @unique
+  name        String
+  city        String            // "Hà Nội" | "Hồ Chí Minh" | "Đà Nẵng"
+  district    String
+  address     String
+  phone       String
+
+  inventories BranchInventory[]
+  orders      Order[]
+}
+
+model BranchInventory {
+  id        String         @id @default(cuid())
+  branchId  String
+  variantId String
+  quantity  Int            @default(0)
+
+  branch    Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([branchId, variantId])
+}
+
+model Voucher {
+  id             String       @id @default(cuid())
+  code           String       @unique
+  title          String
+  discountType   DiscountType
+  discountValue  Int
+  maxDiscount    Int?
+  minOrderAmount Int          @default(0)
+  active         Boolean      @default(true)
+  expiresAt      DateTime?
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  orderCode       String        @unique
+  userId          String?
+  customerName    String
+  customerPhone   String
+  customerEmail   String?
+  shippingAddress String
+  branchId        String?
+  deliveryMethod  String        @default("DELIVERY_2H")
+  paymentMethod   PaymentMethod @default(COD)
+  paymentStatus   PaymentStatus @default(PENDING)
+  orderStatus     OrderStatus   @default(PENDING)
+  subtotal        Int
+  smemberDiscount Int           @default(0)
+  voucherDiscount Int           @default(0)
+  tradeInCredit   Int           @default(0)
+  totalAmount     Int
+  voucherCode     String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  user            User?         @relation(fields: [userId], references: [id])
+  branch          Branch?       @relation(fields: [branchId], references: [id])
+  items           OrderItem[]
+
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id           String          @id @default(cuid())
+  orderId      String
+  productId    String
+  variantId    String?
+  productName  String
+  variantLabel String
+  unitPrice    Int
+  quantity     Int
+  imei         String?
+
+  order        Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product         @relation(fields: [productId], references: [id])
+  variant      ProductVariant? @relation(fields: [variantId], references: [id])
+}
+
+model Review {
+  id                 String          @id @default(cuid())
+  productId          String
+  userId             String?
+  authorName         String
+  rating             Int
+  comment            String          @db.Text
+  isVerifiedPurchase Boolean         @default(false)
+  aiSentiment        SentimentLabel?
+  aiSpamScore        Float?          // 0.0 -> 1.0
+  aiFlagged          Boolean         @default(false)
+  aiFlagReason       String?
+  aspectScores       Json?           // { pin, camera, hieuNang, manHinh }
+  createdAt          DateTime        @default(now())
+
+  product            Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user               User?           @relation(fields: [userId], references: [id])
+
+  @@index([productId])
+  @@index([aiFlagged])
+}
+
+model TradeInEstimate {
+  id              String   @id @default(cuid())
+  userId          String?
+  deviceName      String
+  storage         String
+  batteryHealth   Int
+  conditionInput  String
+  aiGrade         String   // "Loại 1 - Đẹp như mới" ... "Loại 4"
+  aiDamageReport  Json     // { screen, frame, camera, notes[] }
+  estimatedValue  Int
+  bonusSubsidy    Int
+  targetProductId String?
+  createdAt       DateTime @default(now())
+
+  user            User?    @relation(fields: [userId], references: [id])
+}
+
+model WarrantyRecord {
+  id             String         @id @default(cuid())
+  imei           String         @unique
+  serialNumber   String?
+  productName    String
+  variantLabel   String
+  customerName   String
+  customerPhone  String
+  purchaseDate   DateTime
+  warrantyExpiry DateTime
+  status         WarrantyStatus @default(ACTIVE)
+  repairHistory  Json           // { date, center, issue, resolution }[]
+}
+
+model AiCache {
+  id        String   @id @default(cuid())
+  cacheKey  String   @unique
+  feature   String
+  payload   Json
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([feature])
+}
+
+model AiChatSession {
+  id        String   @id @default(cuid())
+  userId    String?
+  messages  Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user      User?    @relation(fields: [userId], references: [id])
+}
