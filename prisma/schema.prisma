@@ -1,12 +1,12 @@
-// CellphoneS AI — Prisma Schema (PostgreSQL + pgvector)
-// Xem hướng dẫn bật PostgreSQL Cloud (Neon / Supabase) tại: docs/06-database-setup-and-env.md
+// CellphoneS AI — Prisma Schema (MongoDB Atlas)
+// Xem hướng dẫn bật MongoDB Atlas: https://www.mongodb.com/atlas
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "mongodb"
   url      = env("DATABASE_URL")
 }
 
@@ -61,7 +61,7 @@ enum WarrantyStatus {
 }
 
 model User {
-  id            String            @id @default(cuid())
+  id            String            @id @default(auto()) @map("_id") @db.ObjectId
   email         String            @unique
   name          String
   phone         String?
@@ -80,7 +80,7 @@ model User {
 }
 
 model Category {
-  id        String    @id @default(cuid())
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
   slug      String    @unique
   name      String
   icon      String
@@ -90,7 +90,7 @@ model Category {
 }
 
 model Brand {
-  id       String    @id @default(cuid())
+  id       String    @id @default(auto()) @map("_id") @db.ObjectId
   slug     String    @unique
   name     String
 
@@ -98,13 +98,13 @@ model Brand {
 }
 
 model Product {
-  id                   String           @id @default(cuid())
+  id                   String           @id @default(auto()) @map("_id") @db.ObjectId
   slug                 String           @unique
   name                 String
-  brandId              String
-  categoryId           String
+  brandId              String           @db.ObjectId
+  categoryId           String           @db.ObjectId
   shortDescription     String
-  description          String           @db.Text
+  description          String
   thumbnail            String
   gallery              Json             // string[]
   specs                Json             // Record<string, string>
@@ -120,7 +120,7 @@ model Product {
   ratingAvg            Float            @default(5.0)
   ratingCount          Int              @default(0)
   compatibilityProfile Json?            // { ecosystem, port, maxWattage, magSafe, deviceClass }
-  embeddingVector      Json?            // Float[] synced with pgvector column when enabled
+  embeddingVector      Json?            // Float[]
   createdAt            DateTime         @default(now())
   updatedAt            DateTime         @updatedAt
 
@@ -136,8 +136,8 @@ model Product {
 }
 
 model ProductVariant {
-  id            String            @id @default(cuid())
-  productId     String
+  id            String            @id @default(auto()) @map("_id") @db.ObjectId
+  productId     String            @db.ObjectId
   sku           String            @unique
   storage       String            // e.g. "256GB", "512GB", "16GB / 512GB", "Tiêu chuẩn"
   colorName     String
@@ -155,7 +155,7 @@ model ProductVariant {
 }
 
 model Branch {
-  id          String            @id @default(cuid())
+  id          String            @id @default(auto()) @map("_id") @db.ObjectId
   code        String            @unique
   name        String
   city        String            // "Hà Nội" | "Hồ Chí Minh" | "Đà Nẵng"
@@ -168,9 +168,9 @@ model Branch {
 }
 
 model BranchInventory {
-  id        String         @id @default(cuid())
-  branchId  String
-  variantId String
+  id        String         @id @default(auto()) @map("_id") @db.ObjectId
+  branchId  String         @db.ObjectId
+  variantId String         @db.ObjectId
   quantity  Int            @default(0)
 
   branch    Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
@@ -180,7 +180,7 @@ model BranchInventory {
 }
 
 model Voucher {
-  id             String       @id @default(cuid())
+  id             String       @id @default(auto()) @map("_id") @db.ObjectId
   code           String       @unique
   title          String
   discountType   DiscountType
@@ -192,14 +192,14 @@ model Voucher {
 }
 
 model Order {
-  id              String        @id @default(cuid())
+  id              String        @id @default(auto()) @map("_id") @db.ObjectId
   orderCode       String        @unique
-  userId          String?
+  userId          String?       @db.ObjectId
   customerName    String
   customerPhone   String
   customerEmail   String?
   shippingAddress String
-  branchId        String?
+  branchId        String?       @db.ObjectId
   deliveryMethod  String        @default("DELIVERY_2H")
   paymentMethod   PaymentMethod @default(COD)
   paymentStatus   PaymentStatus @default(PENDING)
@@ -222,10 +222,10 @@ model Order {
 }
 
 model OrderItem {
-  id           String          @id @default(cuid())
-  orderId      String
-  productId    String
-  variantId    String?
+  id           String          @id @default(auto()) @map("_id") @db.ObjectId
+  orderId      String          @db.ObjectId
+  productId    String          @db.ObjectId
+  variantId    String?         @db.ObjectId
   productName  String
   variantLabel String
   unitPrice    Int
@@ -238,12 +238,12 @@ model OrderItem {
 }
 
 model Review {
-  id                 String          @id @default(cuid())
-  productId          String
-  userId             String?
+  id                 String          @id @default(auto()) @map("_id") @db.ObjectId
+  productId          String          @db.ObjectId
+  userId             String?         @db.ObjectId
   authorName         String
   rating             Int
-  comment            String          @db.Text
+  comment            String
   isVerifiedPurchase Boolean         @default(false)
   aiSentiment        SentimentLabel?
   aiSpamScore        Float?          // 0.0 -> 1.0
@@ -260,8 +260,8 @@ model Review {
 }
 
 model TradeInEstimate {
-  id              String   @id @default(cuid())
-  userId          String?
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId          String?  @db.ObjectId
   deviceName      String
   storage         String
   batteryHealth   Int
@@ -270,14 +270,14 @@ model TradeInEstimate {
   aiDamageReport  Json     // { screen, frame, camera, notes[] }
   estimatedValue  Int
   bonusSubsidy    Int
-  targetProductId String?
+  targetProductId String?  @db.ObjectId
   createdAt       DateTime @default(now())
 
   user            User?    @relation(fields: [userId], references: [id])
 }
 
 model WarrantyRecord {
-  id             String         @id @default(cuid())
+  id             String         @id @default(auto()) @map("_id") @db.ObjectId
   imei           String         @unique
   serialNumber   String?
   productName    String
@@ -291,7 +291,7 @@ model WarrantyRecord {
 }
 
 model AiCache {
-  id        String   @id @default(cuid())
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
   cacheKey  String   @unique
   feature   String
   payload   Json
@@ -302,8 +302,8 @@ model AiCache {
 }
 
 model AiChatSession {
-  id        String   @id @default(cuid())
-  userId    String?
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String?  @db.ObjectId
   messages  Json
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
