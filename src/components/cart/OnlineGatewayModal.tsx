@@ -7,7 +7,6 @@ import {
   Clock,
   Copy,
   ExternalLink,
-  Loader2,
   QrCode,
   RefreshCw,
   ShieldCheck,
@@ -32,15 +31,12 @@ export function OnlineGatewayModal({
   gateway,
   secondsLeft,
   copiedField,
-  confirming,
   onCopyText,
   onClose,
-  onSimulatePaid,
 }: OnlineGatewayModalProps) {
   if (!pendingOrder || !gateway) return null;
 
   const copyText = onCopyText;
-  const simulateWebhookPaid = onSimulatePaid;
 
   return (
         <div className="fixed inset-0 z-[1300] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
