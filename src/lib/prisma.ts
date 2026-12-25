@@ -6,7 +6,7 @@ const globalForPrisma = globalThis as unknown as {
 
 export function hasDatabaseUrl(): boolean {
   const url = process.env.DATABASE_URL?.trim();
-  return Boolean(url && (url.startsWith("postgres://") || url.startsWith("postgresql://")));
+  return Boolean(url && (url.startsWith("mongodb://") || url.startsWith("mongodb+srv://")));
 }
 
 export function getPrismaClient(): PrismaClient | null {

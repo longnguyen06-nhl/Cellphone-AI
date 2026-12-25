@@ -55,6 +55,7 @@ const STORE_FILE = path.join(STORE_DIR, "store.json");
 
 const globalStore = globalThis as unknown as {
   __cellphonesMemoryStore?: MemoryStoreState;
+  __cellphonesStoreMtimeMs?: number;
 };
 
 export const globalMeta = globalThis as unknown as {
@@ -172,6 +173,11 @@ export function persistMemoryStore(): void {
     const tmpFile = `${STORE_FILE}.${process.pid}.${Date.now()}.tmp`;
     fs.writeFileSync(tmpFile, JSON.stringify(snapshot), "utf8");
     fs.renameSync(tmpFile, STORE_FILE);
+    try {
+      globalStore.__cellphonesStoreMtimeMs = fs.statSync(STORE_FILE).mtimeMs;
+    } catch {
+      // ignore stat failure
+    }
   } catch {
     // Ignore disk write failure on read-only environments
   }
@@ -212,12 +218,27 @@ function loadPersistedSnapshot(): MemoryStoreState | null {
 }
 
 export function getMemoryStore(): MemoryStoreState {
-  if (!globalStore.__cellphonesMemoryStore) {
+  let diskMtimeMs: number | undefined;
+  try {
+    if (fs.existsSync(STORE_FILE)) {
+      diskMtimeMs = fs.statSync(STORE_FILE).mtimeMs;
+    }
+  } catch {
+    // ignore stat failure
+  }
+
+  const diskIsNewer =
+    diskMtimeMs !== undefined &&
+    globalStore.__cellphonesStoreMtimeMs !== undefined &&
+    diskMtimeMs > globalStore.__cellphonesStoreMtimeMs;
+
+  if (!globalStore.__cellphonesMemoryStore || diskIsNewer) {
     ensureMetaInitialized();
     const loaded = loadPersistedSnapshot();
     if (loaded) {
       globalStore.__cellphonesMemoryStore = loaded;
-    } else {
+      globalStore.__cellphonesStoreMtimeMs = diskMtimeMs;
+    } else if (!globalStore.__cellphonesMemoryStore) {
       globalStore.__cellphonesMemoryStore = buildInitialSeedState();
       persistMemoryStore();
     }
