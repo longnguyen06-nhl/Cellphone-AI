@@ -387,6 +387,7 @@ export async function createProductRecord(input: {
               stockTotal: variant.stockTotal,
               inventories: {
                 create: Object.entries(variant.branchStock).map(([branchId, quantity]) => ({
+                  id: `${branchId}::${variant.id}`,
                   branchId,
                   quantity,
                 })),

@@ -59,8 +59,8 @@ export async function getOrders(filters?: { userId?: string; query?: string }): 
           createdAt: o.createdAt.toISOString(),
         }));
       }
-    } catch {
-      // fallback
+    } catch (err) {
+      console.error("[orders] prisma.order.create failed:", err);
     }
   }
 
@@ -343,6 +343,7 @@ export async function createOrderRecord(
           voucherCode: created.voucherCode,
           items: {
             create: created.items.map((it) => ({
+              id: it.id,
               productId: it.productId,
               variantId: it.variantId,
               productName: it.productName,
@@ -354,8 +355,8 @@ export async function createOrderRecord(
           },
         },
       });
-    } catch {
-      // fallback
+    } catch (err) {
+      console.error("[orders] prisma.order.create failed:", err);
     }
   }
 

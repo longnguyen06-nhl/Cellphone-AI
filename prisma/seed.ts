@@ -132,7 +132,7 @@ async function main() {
         await prisma.branchInventory.upsert({
           where: { branchId_variantId: { branchId, variantId: v.id } },
           update: { quantity },
-          create: { branchId, variantId: v.id, quantity },
+          create: { id: `${branchId}::${v.id}`, branchId, variantId: v.id, quantity },
         });
       }
     }
@@ -205,6 +205,7 @@ async function main() {
           createdAt: new Date(o.createdAt),
           items: {
             create: o.items.map((it) => ({
+              id: it.id,
               productId: it.productId,
               variantId: it.variantId,
               productName: it.productName,

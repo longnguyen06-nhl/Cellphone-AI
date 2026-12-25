@@ -61,7 +61,7 @@ enum WarrantyStatus {
 }
 
 model User {
-  id            String            @id @default(auto()) @map("_id") @db.ObjectId
+  id            String            @id @map("_id")
   email         String            @unique
   name          String
   phone         String?
@@ -80,7 +80,7 @@ model User {
 }
 
 model Category {
-  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  id        String    @id @map("_id")
   slug      String    @unique
   name      String
   icon      String
@@ -90,7 +90,7 @@ model Category {
 }
 
 model Brand {
-  id       String    @id @default(auto()) @map("_id") @db.ObjectId
+  id       String    @id @map("_id")
   slug     String    @unique
   name     String
 
@@ -98,11 +98,11 @@ model Brand {
 }
 
 model Product {
-  id                   String           @id @default(auto()) @map("_id") @db.ObjectId
+  id                   String           @id @map("_id")
   slug                 String           @unique
   name                 String
-  brandId              String           @db.ObjectId
-  categoryId           String           @db.ObjectId
+  brandId              String
+  categoryId           String
   shortDescription     String
   description          String
   thumbnail            String
@@ -136,8 +136,8 @@ model Product {
 }
 
 model ProductVariant {
-  id            String            @id @default(auto()) @map("_id") @db.ObjectId
-  productId     String            @db.ObjectId
+  id            String            @id @map("_id")
+  productId     String
   sku           String            @unique
   storage       String            // e.g. "256GB", "512GB", "16GB / 512GB", "Tiêu chuẩn"
   colorName     String
@@ -155,7 +155,7 @@ model ProductVariant {
 }
 
 model Branch {
-  id          String            @id @default(auto()) @map("_id") @db.ObjectId
+  id          String            @id @map("_id")
   code        String            @unique
   name        String
   city        String            // "Hà Nội" | "Hồ Chí Minh" | "Đà Nẵng"
@@ -168,9 +168,9 @@ model Branch {
 }
 
 model BranchInventory {
-  id        String         @id @default(auto()) @map("_id") @db.ObjectId
-  branchId  String         @db.ObjectId
-  variantId String         @db.ObjectId
+  id        String         @id @map("_id")
+  branchId  String
+  variantId String
   quantity  Int            @default(0)
 
   branch    Branch         @relation(fields: [branchId], references: [id], onDelete: Cascade)
@@ -180,7 +180,7 @@ model BranchInventory {
 }
 
 model Voucher {
-  id             String       @id @default(auto()) @map("_id") @db.ObjectId
+  id             String       @id @map("_id")
   code           String       @unique
   title          String
   discountType   DiscountType
@@ -192,14 +192,14 @@ model Voucher {
 }
 
 model Order {
-  id              String        @id @default(auto()) @map("_id") @db.ObjectId
+  id              String        @id @map("_id")
   orderCode       String        @unique
-  userId          String?       @db.ObjectId
+  userId          String?
   customerName    String
   customerPhone   String
   customerEmail   String?
   shippingAddress String
-  branchId        String?       @db.ObjectId
+  branchId        String?
   deliveryMethod  String        @default("DELIVERY_2H")
   paymentMethod   PaymentMethod @default(COD)
   paymentStatus   PaymentStatus @default(PENDING)
@@ -222,10 +222,10 @@ model Order {
 }
 
 model OrderItem {
-  id           String          @id @default(auto()) @map("_id") @db.ObjectId
-  orderId      String          @db.ObjectId
-  productId    String          @db.ObjectId
-  variantId    String?         @db.ObjectId
+  id           String          @id @map("_id")
+  orderId      String
+  productId    String
+  variantId    String?
   productName  String
   variantLabel String
   unitPrice    Int
@@ -238,9 +238,9 @@ model OrderItem {
 }
 
 model Review {
-  id                 String          @id @default(auto()) @map("_id") @db.ObjectId
-  productId          String          @db.ObjectId
-  userId             String?         @db.ObjectId
+  id                 String          @id @map("_id")
+  productId          String
+  userId             String?
   authorName         String
   rating             Int
   comment            String
@@ -260,8 +260,8 @@ model Review {
 }
 
 model TradeInEstimate {
-  id              String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId          String?  @db.ObjectId
+  id              String   @id @map("_id")
+  userId          String?
   deviceName      String
   storage         String
   batteryHealth   Int
@@ -270,14 +270,14 @@ model TradeInEstimate {
   aiDamageReport  Json     // { screen, frame, camera, notes[] }
   estimatedValue  Int
   bonusSubsidy    Int
-  targetProductId String?  @db.ObjectId
+  targetProductId String?
   createdAt       DateTime @default(now())
 
   user            User?    @relation(fields: [userId], references: [id])
 }
 
 model WarrantyRecord {
-  id             String         @id @default(auto()) @map("_id") @db.ObjectId
+  id             String         @id @map("_id")
   imei           String         @unique
   serialNumber   String?
   productName    String
@@ -291,7 +291,7 @@ model WarrantyRecord {
 }
 
 model AiCache {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  id        String   @id @map("_id")
   cacheKey  String   @unique
   feature   String
   payload   Json
@@ -302,8 +302,8 @@ model AiCache {
 }
 
 model AiChatSession {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  userId    String?  @db.ObjectId
+  id        String   @id @map("_id")
+  userId    String?
   messages  Json
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

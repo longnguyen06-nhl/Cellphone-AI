@@ -79,7 +79,7 @@ export async function setAiCache(
       await prisma.aiCache.upsert({
         where: { cacheKey },
         update: { payload: payload as object, expiresAt: new Date(expiresAt), feature },
-        create: { cacheKey, feature, payload: payload as object, expiresAt: new Date(expiresAt) },
+        create: { id: cacheKey, cacheKey, feature, payload: payload as object, expiresAt: new Date(expiresAt) },
       });
     } catch {
       // ignore DB cache write errors
